@@ -10,6 +10,7 @@ import { env } from './config/env.js';
 import { prisma } from './config/db.js';
 import routes from './routes/index.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { HttpError } from './utils/httpError.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -49,7 +50,7 @@ app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin || env.corsOrigins.length === 0 || env.corsOrigins.includes(origin)) return cb(null, true);
-      return cb(new Error(`Origin not allowed: ${origin}`));
+      return cb(new HttpError(403, `Origin not allowed: ${origin}`));
     },
   }),
 );

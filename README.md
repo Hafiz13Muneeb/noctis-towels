@@ -2,6 +2,8 @@
 
 A production-ready, high-end e-commerce app for a luxury towel brand with a **dark-purple futuristic aesthetic**: floating geometric product frames, glassmorphic hover reveals, GSAP ScrollTrigger depth parallax, and a one-tap **WhatsApp order flow**.
 
+**Live demo:** https://noctis-towels.onrender.com
+
 | Layer | Stack |
 |---|---|
 | Frontend | HTML5 · Tailwind CSS · Vanilla ES6 modules · GSAP 3 + ScrollTrigger |
@@ -9,7 +11,7 @@ A production-ready, high-end e-commerce app for a luxury towel brand with a **da
 | Database | **PostgreSQL on Neon** via **Prisma ORM** |
 | Media | Cloudinary (background-removed towel PNGs) |
 | Auth | JWT (bcrypt-hashed admin password in env) |
-| Deploy target | Hostinger (Node.js host / VPS) |
+| Deploy target | Render (free web service) |
 
 ---
 
@@ -117,33 +119,25 @@ See [`.env.example`](.env.example) — every variable is documented inline:
 
 `NODE_ENV` · `PORT` · `CORS_ORIGINS` · `DATABASE_URL` (Neon pooled URL with `?sslmode=require`) · `ADMIN_EMAIL` · `ADMIN_PASSWORD_HASH` · `JWT_SECRET` · `JWT_EXPIRES_IN` · `WHATSAPP_NUMBER` · `CLOUDINARY_CLOUD_NAME` · `CLOUDINARY_API_KEY` · `CLOUDINARY_API_SECRET`
 
-## 5. Hostinger deployment
+## 5. Deployment (Render — free tier)
 
-### Option A — Hostinger Node.js hosting / VPS (recommended: full backend)
+**Live:** https://noctis-towels.onrender.com
 
-1. **Upload the project** (Git clone or File Manager → zip) to e.g. `/home/<user>/noctis-towels` — *without* `node_modules` and *without* `.env`.
-2. **VPS (SSH):**
-   ```bash
-   cd ~/noctis-towels
-   npm ci --omit=dev
-   npx prisma generate
-   npx prisma migrate deploy
-   nano .env            # create with production values (NODE_ENV=production, CORS_ORIGINS=https://yourdomain.com)
-   npm i -g pm2         # process manager
-   pm2 start server/index.js --name noctis
-   pm2 save && pm2 startup
-   ```
-3. **hPanel Node.js app** (shared/premium plans with Node support): set
-   - Application root: `noctis-towels` · Startup file: `server/index.js`
-   - Node version: **20+** · Add every env var in the panel (they override/replace `.env`)
-   - Then run `npm run db:deploy` once via SSH terminal.
-4. **Reverse proxy / domain**: point the domain at the Node app (hPanel does this for Node apps; on a raw VPS use Nginx `proxy_pass http://127.0.0.1:3000;` with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` — `trust proxy` is already enabled).
-5. **Cloudinary + Neon**: ensure the Neon connection string uses `?sslmode=require` (Hostinger IPs are not Neon allow-listed by default; either use the standard endpoint or add your server IP in Neon's IP allow-list if you use one).
-6. **Updates**: `git pull && npm ci --omit=dev && npx prisma migrate deploy && pm2 restart noctis`.
-
-### Option B — Static-only hosting (NOT sufficient by itself)
-
-`public/` is a static build output, but the storefront fetches `/api/*` — so a pure static host needs the Express API running somewhere (e.g. a small Hostinger VPS or any Node host) with `CORS_ORIGINS` set to your static domain. Keep the backend on the Node host; static hosting alone cannot protect admin routes or proxy Cloudinary uploads.
+1. Push the repository to GitHub. `render.yaml` describes the web service.
+2. In the [Render Dashboard](https://dashboard.render.com), either:
+   - **New → Blueprint** and pick this repo (Render reads `render.yaml`), or
+   - **New → Web Service** and set:
+     - Build command: `npm ci --include=dev && npm run build`
+     - Start command: `npm start`
+     - Health check path: `/api/health`
+     - Plan: **Free** · Region: **Ohio** (close to Neon).
+3. Add every variable from `.env.example` in the service's **Environment** tab.
+   - `CORS_ORIGINS` = `https://noctis-towels.onrender.com`
+   - `GOOGLE_CALLBACK_URL` = `https://noctis-towels.onrender.com/api/auth/google/callback`
+4. In **Google Cloud Console → APIs & Services → Credentials**, add the production
+   redirect URI above to the OAuth 2.0 Web client and publish the OAuth consent screen.
+5. Free web services spin down after 15 minutes of inactivity; the next request takes
+   about a minute to wake up (750 free instance hours/month).
 
 ### Post-deploy checklist
 
