@@ -1,0 +1,91 @@
+// ──────────────────────────────────────────────────────────────
+// NOCTIS Towels — Prisma schema (PostgreSQL on Neon)
+// Apply with:  npm run db:migrate   (dev)   |   npm run db:deploy (prod)
+// ──────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  price       Decimal  @db.Decimal(10, 2)
+  description String
+  material    String
+  imageUrl    String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, createdAt(sort: Desc)])
+  @@map("products")
+}
+
+// Store-owner account. Seeded from ADMIN_EMAIL/ADMIN_PASSWORD_HASH on
+// first login when the table is empty — afterwards the DB is the
+// source of truth (editable from the admin panel).
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+// Customers — Google-only sign-in. First sign-in auto-creates the row
+// (this is the "signup": there is no separate registration form).
+model User {
+  id        String   @id @default(cuid())
+  googleId  String   @unique
+  email     String   @unique
+  name      String
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@map("users")
+}
+
+// Orders handed off to WhatsApp. Persisted when the customer is
+// signed in, so they appear in "My Orders".
+model Order {
+  id            String   @id @default(cuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  productId     String?
+  productTitle  String
+  productPrice  Decimal  @db.Decimal(10, 2)
+  customerName  String
+  customerPhone String
+  address       String
+  status        String   @default("sent")
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+// Single-row site branding — everything editable from the admin panel.
+model Setting {
+  id              String   @id @default("site")
+  brandName       String   @default("NOCTIS")
+  logoUrl         String?
+  tagline         String   @default("Luxury towels · Est. in the dark")
+  heroTitleTop    String   @default("TOWELS FROM")
+  heroTitleBottom String   @default("THE VOID")
+  heroSubtitle    String   @default("Sculptural comfort woven in deep amethyst and obsidian. Every towel leaves the loom pre-cut for orbit — order it in one tap.")
+  whatsappNumber  String   @default("")
+  contactEmail    String?
+  footerText      String   @default("Towels from the void. Woven in amethyst, delivered to your atmosphere.")
+  updatedAt       DateTime @updatedAt
+
+  @@map("settings")
+}

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOCTIS — Store Owner Console</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='4' transform='rotate(45 16 16)' fill='%238b5cf6'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void:   '#07020f',
+            abyss:  '#0c0518',
+            surface:'#150a26',
+            veil:   '#1e1038',
+            violet:{ 300:'#c4b5fd', 400:'#a78bfa', 500:'#8b5cf6', 600:'#7c3aed' },
+            lavender:'#d9b8ff',
+            fog:    '#a89ec9',
+            text:   '#ece7f6',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="bg-void text-text font-grotesk antialiased min-h-screen selection:bg-violet-600 selection:text-white">
+
+  <div class="bg-depth" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- ═══════════════ LOGIN VIEW ═══════════════ -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center px-6">
+    <div class="w-full max-w-sm">
+      <div class="text-center mb-8">
+        <span class="mx-auto mb-5 grid size-12 place-items-center rotate-45 rounded-xl bg-gradient-to-br from-violet-400 to-violet-600 shadow-[0_0_32px_rgba(139,92,246,0.5)]">
+          <span class="-rotate-45 font-display font-extrabold text-lg text-white">N</span>
+        </span>
+        <h1 class="font-display font-bold text-2xl tracking-[0.25em]">NOCTIS</h1>
+        <p class="text-fog text-sm mt-2">Store owner console</p>
+      </div>
+
+      <form id="loginForm" class="rounded-3xl border border-white/10 bg-surface/90 backdrop-blur-xl p-7 shadow-[0_30px_90px_rgba(0,0,0,0.55)]">
+        <label for="loginEmail" class="block text-xs uppercase tracking-widest text-fog mb-2">Email</label>
+        <input id="loginEmail" type="email" autocomplete="username" required
+          class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none transition-colors focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20" placeholder="admin@noctis.store" />
+
+        <label for="loginPassword" class="block text-xs uppercase tracking-widest text-fog mb-2 mt-5">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required
+          class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none transition-colors focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20" placeholder="••••••••" />
+
+        <p id="loginError" class="hidden mt-4 text-xs text-rose-400 rounded-lg border border-rose-400/20 bg-rose-400/10 px-3 py-2"></p>
+
+        <button type="submit" id="loginSubmit"
+          class="mt-7 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-violet-600 py-3.5 font-medium text-white shadow-[0_0_32px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none">
+          Enter the console
+        </button>
+
+        <p class="mt-5 text-center text-xs text-fog/70">
+          <a href="/" class="hover:text-lavender transition-colors">← Back to storefront</a>
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═══════════════ DASHBOARD VIEW ═══════════════ -->
+  <section id="dashboardView" class="hidden min-h-screen">
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-void/80 backdrop-blur-xl">
+      <div class="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="grid size-8 place-items-center rotate-45 rounded-lg bg-gradient-to-br from-violet-400 to-violet-600">
+            <span class="-rotate-45 font-display font-extrabold text-sm text-white">N</span>
+          </span>
+          <div>
+            <p class="font-display font-bold tracking-[0.25em] text-sm leading-none">NOCTIS</p>
+            <p class="text-[11px] text-fog mt-1">Store owner console</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="adminEmail" class="hidden sm:block text-xs text-fog"></span>
+          <button id="logoutBtn" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-fog transition-colors hover:text-text hover:border-rose-400/40">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 py-10">
+      <!-- Tabs -->
+      <div class="flex items-center gap-2 mb-8">
+        <button data-tab="towels" class="tab-btn rounded-xl border border-violet-500/40 bg-violet-500/15 px-5 py-2.5 text-sm font-medium text-lavender transition-colors">Towels</button>
+        <button data-tab="branding" class="tab-btn rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-fog transition-colors hover:text-text">Branding</button>
+        <button data-tab="account" class="tab-btn rounded-xl border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-fog transition-colors hover:text-text">Account</button>
+      </div>
+
+      <!-- ═══════════ TAB: TOWELS ═══════════ -->
+      <section id="tab-towels" class="tab-panel">
+      <!-- Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-10">
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-3xl font-display font-bold text-lavender" id="statCount">0</p>
+          <p class="text-xs text-fog mt-1">Products</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <p class="text-3xl font-display font-bold text-lavender" id="statActive">0</p>
+          <p class="text-xs text-fog mt-1">Live on storefront</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.04] p-5 col-span-2 sm:col-span-1">
+          <p class="text-3xl font-display font-bold text-lavender" id="statAvg">—</p>
+          <p class="text-xs text-fog mt-1">Average price</p>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="rounded-3xl border border-white/10 bg-surface/80 backdrop-blur-xl overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+          <h2 class="font-display font-semibold text-lg">Towels</h2>
+          <button id="addProductBtn"
+            class="rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5">
+            + Add towel
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-[11px] uppercase tracking-widest text-fog border-b border-white/10">
+              <tr>
+                <th class="px-6 py-4 font-medium">Product</th>
+                <th class="px-4 py-4 font-medium">Price</th>
+                <th class="px-4 py-4 font-medium hidden md:table-cell">Material</th>
+                <th class="px-4 py-4 font-medium">Status</th>
+                <th class="px-6 py-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+
+        <div id="tableEmpty" class="hidden px-6 py-16 text-center text-fog text-sm">
+          No products yet — click “+ Add towel” to launch your first drop.
+        </div>
+      </div>
+      </section>
+
+      <!-- ═══════════ TAB: BRANDING ═══════════ -->
+      <section id="tab-branding" class="tab-panel hidden">
+        <div class="rounded-3xl border border-white/10 bg-surface/80 backdrop-blur-xl p-7 sm:p-9">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="font-display font-semibold text-lg">Site branding</h2>
+            <span class="text-[11px] text-fog">Everything here goes live on the storefront instantly.</span>
+          </div>
+
+          <form id="brandingForm" novalidate class="mt-7 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="bBrandName" class="block text-xs uppercase tracking-widest text-fog mb-2">Brand name</label>
+                <input id="bBrandName" type="text" maxlength="40" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="NOCTIS" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+              <div>
+                <label for="bWhatsApp" class="block text-xs uppercase tracking-widest text-fog mb-2">WhatsApp number (orders)</label>
+                <input id="bWhatsApp" type="text" maxlength="20" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="+92 300 1234567" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="bTagline" class="block text-xs uppercase tracking-widest text-fog mb-2">Tagline</label>
+              <input id="bTagline" type="text" maxlength="160" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="Luxury towels · Est. in the dark" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="bHeroTop" class="block text-xs uppercase tracking-widest text-fog mb-2">Hero title — top line</label>
+                <input id="bHeroTop" type="text" maxlength="60" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="TOWELS FROM" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+              <div>
+                <label for="bHeroBottom" class="block text-xs uppercase tracking-widest text-fog mb-2">Hero title — bottom line</label>
+                <input id="bHeroBottom" type="text" maxlength="60" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="THE VOID" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="bHeroSubtitle" class="block text-xs uppercase tracking-widest text-fog mb-2">Hero subtitle</label>
+              <textarea id="bHeroSubtitle" rows="3" maxlength="400" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors resize-none" placeholder="Sculptural comfort woven in deep amethyst…"></textarea>
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+
+            <div>
+              <label for="bFooterText" class="block text-xs uppercase tracking-widest text-fog mb-2">Footer text</label>
+              <input id="bFooterText" type="text" maxlength="300" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="Towels from the void…" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="bContactEmail" class="block text-xs uppercase tracking-widest text-fog mb-2">Contact email (optional)</label>
+                <input id="bContactEmail" type="email" maxlength="254" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="hello@noctis.store" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-widest text-fog mb-2">Logo (PNG/SVG, goes to Cloudinary)</label>
+                <div class="flex items-center gap-3">
+                  <img id="bLogoPreview" src="" alt="" class="hidden size-10 rounded-xl object-cover border border-white/10" />
+                  <input id="bLogo" type="file" accept="image/*"
+                    class="block w-full text-sm text-fog file:mr-3 file:rounded-lg file:border-0 file:bg-violet-500/15 file:px-3 file:py-2 file:text-sm file:text-lavender file:cursor-pointer hover:file:bg-violet-500/30 transition-colors" />
+                </div>
+                <input type="hidden" id="bLogoUrl" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+            </div>
+
+            <div class="pt-3">
+              <button type="submit" id="bSave" class="rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_28px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none">
+                Save branding
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ═══════════ TAB: ACCOUNT ═══════════ -->
+      <section id="tab-account" class="tab-panel hidden">
+        <div class="rounded-3xl border border-white/10 bg-surface/80 backdrop-blur-xl p-7 sm:p-9 max-w-xl">
+          <h2 class="font-display font-semibold text-lg">Admin account</h2>
+          <p class="text-sm text-fog mt-2">
+            Current email: <span id="aCurrentEmail" class="text-lavender"></span>
+          </p>
+          <p class="text-xs text-fog/70 mt-1">Changes require your <span class="text-lavender">current password</span> — the one the account was first created with. Changes persist in the database (Neon), not in .env.</p>
+
+          <form id="accountForm" novalidate class="mt-7 space-y-4">
+            <div>
+              <label for="aCurrentPassword" class="block text-xs uppercase tracking-widest text-fog mb-2">Current password (required)</label>
+              <input id="aCurrentPassword" type="password" autocomplete="current-password" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="••••••••" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+            <div>
+              <label for="aNewEmail" class="block text-xs uppercase tracking-widest text-fog mb-2">New email (optional)</label>
+              <input id="aNewEmail" type="email" maxlength="254" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="leave empty to keep current" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="aNewPassword" class="block text-xs uppercase tracking-widest text-fog mb-2">New password (optional)</label>
+                <input id="aNewPassword" type="password" autocomplete="new-password" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="min 8 characters" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+              <div>
+                <label for="aConfirmPassword" class="block text-xs uppercase tracking-widest text-fog mb-2">Confirm new password</label>
+                <input id="aConfirmPassword" type="password" autocomplete="new-password" class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="repeat it" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+            </div>
+            <div class="pt-3">
+              <button type="submit" id="aSave" class="rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 px-8 py-3.5 text-sm font-medium text-white shadow-[0_0_28px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none">
+                Update account
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ═══════════════ PRODUCT FORM MODAL ═══════════════ -->
+  <div id="productModal" class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-void/80 backdrop-blur-md" data-close-product-modal></div>
+
+    <div class="relative w-full max-w-xl rounded-[2rem] border border-white/10 bg-surface/95 shadow-[0_40px_120px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto">
+      <div class="absolute -top-20 -right-20 size-56 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative p-7 sm:p-9">
+        <div class="flex items-start justify-between mb-7">
+          <div>
+            <p class="text-[10px] tracking-[0.4em] uppercase text-violet-400 mb-1" id="productModalMode">New drop</p>
+            <h3 class="font-display font-bold text-xl" id="productModalTitle">Add towel</h3>
+          </div>
+          <button type="button" id="productModalClose" class="grid size-9 place-items-center rounded-full border border-white/10 bg-white/5 text-fog hover:text-text transition-colors" aria-label="Close">✕</button>
+        </div>
+
+        <form id="productForm" novalidate>
+          <input type="hidden" id="productId" />
+
+          <div class="space-y-4">
+            <div>
+              <label for="productTitle" class="block text-xs uppercase tracking-widest text-fog mb-2">Title</label>
+              <input id="productTitle" type="text" maxlength="120"
+                class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="Nebula Bath Sheet" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="productPrice" class="block text-xs uppercase tracking-widest text-fog mb-2">Price (USD)</label>
+                <input id="productPrice" type="number" step="0.01" min="0.01" inputmode="decimal"
+                  class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="89.00" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+              <div>
+                <label for="productMaterial" class="block text-xs uppercase tracking-widest text-fog mb-2">Material</label>
+                <input id="productMaterial" type="text" maxlength="300"
+                  class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors" placeholder="100% Aegean cotton · 700 GSM" />
+                <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="productDescription" class="block text-xs uppercase tracking-widest text-fog mb-2">Description</label>
+              <textarea id="productDescription" rows="4" maxlength="2000"
+                class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none focus:border-violet-500/60 transition-colors resize-none" placeholder="Tell the story of this towel…"></textarea>
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-widest text-fog mb-2">Image (PNG/JPEG/WebP · up to 5 MB)</label>
+              <div class="flex items-center gap-4">
+                <div id="imagePreviewWrap" class="size-16 shrink-0 bg-void/60">
+                  <img id="imagePreview" src="" alt="" class="h-full w-full object-contain hidden" />
+                </div>
+                <div class="flex-1">
+                  <input id="productImage" type="file" accept="image/*"
+                    class="block w-full text-sm text-fog file:mr-4 file:rounded-lg file:border-0 file:bg-violet-500/15 file:px-4 file:py-2.5 file:text-sm file:text-lavender file:cursor-pointer hover:file:bg-violet-500/30 transition-colors" />
+                  <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+                </div>
+              </div>
+              <input type="hidden" id="productImageUrl" />
+              <p class="text-[11px] text-fog/60 mt-2">Uploads go straight to Cloudinary. Transparent PNGs (background-removed) look best in the geometric frames.</p>
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input id="productActive" type="checkbox" checked class="size-4 rounded accent-violet-500" />
+              <span class="text-sm text-fog">Live on storefront</span>
+            </label>
+          </div>
+
+          <div class="mt-8 flex items-center gap-3">
+            <button type="button" data-close-product-modal
+              class="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm text-fog hover:text-text transition-colors">Cancel</button>
+            <button type="submit" id="productSubmit"
+              class="flex-1 rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 py-3.5 text-sm font-medium text-white shadow-[0_0_28px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:pointer-events-none">
+              Save towel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirmation -->
+  <div id="deleteModal" class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-void/80 backdrop-blur-md" data-close-delete></div>
+    <div class="relative w-full max-w-sm rounded-3xl border border-white/10 bg-surface/95 p-7 text-center">
+      <div class="mx-auto mb-4 grid size-12 place-items-center rounded-2xl border border-rose-400/30 bg-rose-400/10 text-rose-300 text-xl">!</div>
+      <h3 class="font-display font-semibold text-lg">Delete this towel?</h3>
+      <p id="deleteModalText" class="text-fog text-sm mt-2 mb-7">This removes it from Neon and the storefront. The action cannot be undone.</p>
+      <div class="flex gap-3">
+        <button id="deleteCancel" class="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-fog hover:text-text transition-colors">Keep it</button>
+        <button id="deleteConfirm" class="flex-1 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 px-4 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment — never commit secrets
+.env
+.env.local
+.env.production
+# Google OAuth client downloads (client_secret_*.json)
+client_secret_*.json
+
+# Private setup notes (OAuth / credentials process)
+guide.txt
+
+# Prisma
+prisma/migrations/dev.db*
+prisma/*.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+
+# Temporary local test harnesses
+_*.mjs

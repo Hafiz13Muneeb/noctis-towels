@@ -1,0 +1,48 @@
+# Render Blueprint — free-tier deployment for NOCTIS Towels.
+# The service talks to an existing Neon Postgres database and Cloudinary account.
+# Secrets are NOT stored here: set them in the Render dashboard (Environment tab)
+# or via `render.yaml` prompts when using "New > Blueprint".
+services:
+  - type: web
+    name: noctis-towels
+    runtime: node
+    plan: free
+    region: ohio # closest free region to the Neon project (AWS us-east-2)
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_DAYS
+        value: "7"
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      # --- secrets: fill these in the dashboard ---
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      # Production public URL, e.g. https://noctis-towels.onrender.com
+      - key: CORS_ORIGINS
+        sync: false

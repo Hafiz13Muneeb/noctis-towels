@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOCTIS — Towels From The Void</title>
+  <meta name="description" content="NOCTIS — luxury towels woven in deep amethyst and obsidian. Sculptural comfort, ordered in one tap via WhatsApp." />
+  <meta property="og:title" content="NOCTIS — Towels From The Void" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='6' width='20' height='20' rx='4' transform='rotate(45 16 16)' fill='%238b5cf6'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Syne (display) + Space Grotesk (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void:   '#07020f',
+            abyss:  '#0c0518',
+            surface:'#150a26',
+            veil:   '#1e1038',
+            violet:{ 300:'#c4b5fd', 400:'#a78bfa', 500:'#8b5cf6', 600:'#7c3aed' },
+            lavender:'#d9b8ff',
+            fog:    '#a89ec9',
+            text:   '#ece7f6',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="bg-void text-text font-grotesk antialiased overflow-x-hidden selection:bg-violet-600 selection:text-white">
+
+  <!-- ═══════════════ BACKGROUND DEPTH LAYERS (parallax) ═══════════════ -->
+  <div class="bg-depth" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- ═══════════════ NAV ═══════════════ -->
+  <header class="fixed top-4 left-0 right-0 z-40 px-4">
+    <nav class="mx-auto max-w-6xl flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 sm:px-6 py-3 backdrop-blur-xl shadow-[0_8px_40px_rgba(10,4,24,0.55)]">
+      <a href="#top" class="flex items-center gap-3">
+        <img id="brandLogo" src="" alt="" class="hidden size-8 rounded-lg object-cover shadow-[0_0_16px_rgba(139,92,246,0.4)]" />
+        <span id="brandMarkDefault" class="grid size-8 place-items-center rotate-45 rounded-lg bg-gradient-to-br from-violet-400 to-violet-600 shadow-[0_0_24px_rgba(139,92,246,0.55)]">
+          <span class="-rotate-45 font-display font-extrabold text-sm text-white">N</span>
+        </span>
+        <span id="brandNameNav" class="font-display font-bold tracking-[0.3em] text-sm sm:text-base">NOCTIS</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm text-fog">
+        <a href="#collection" class="hover:text-lavender transition-colors">Collection</a>
+        <a href="#craft" class="hover:text-lavender transition-colors">Craft</a>
+        <a href="#contact" class="hover:text-lavender transition-colors">Contact</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Customer auth (Google-only) -->
+        <button id="signInBtn" type="button" class="hidden rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs sm:text-sm font-medium text-lavender transition-all hover:bg-violet-500/25 hover:shadow-[0_0_24px_rgba(139,92,246,0.35)]">
+          Sign in
+        </button>
+        <div id="userMenu" class="hidden relative">
+          <button id="userMenuBtn" type="button" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:border-violet-500/40">
+            <img id="userAvatar" alt="" referrerpolicy="no-referrer" class="hidden size-6 rounded-full object-cover bg-veil" />
+            <span id="userAvatarFallback" class="grid size-6 place-items-center rounded-full bg-violet-500/30 text-[10px] font-semibold text-lavender">?</span>
+            <span id="userName" class="hidden sm:block text-xs text-text max-w-[120px] truncate"></span>
+            <span class="text-fog text-[10px]">▾</span>
+          </button>
+          <div id="userDropdown" class="hidden absolute right-0 top-full mt-2 w-48 rounded-2xl border border-white/10 bg-surface/95 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-2 z-50">
+            <button id="myOrdersBtn" type="button" class="w-full text-left rounded-xl px-4 py-2.5 text-sm text-fog transition-colors hover:text-lavender hover:bg-white/5">
+              My orders ✦
+            </button>
+            <button id="signOutBtn" type="button" class="w-full text-left rounded-xl px-4 py-2.5 text-sm text-fog transition-colors hover:text-rose-300 hover:bg-white/5">
+              Sign out
+            </button>
+          </div>
+        </div>
+        <a href="#collection" class="rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs sm:text-sm font-medium text-lavender transition-all hover:bg-violet-500/25 hover:shadow-[0_0_24px_rgba(139,92,246,0.35)]">
+          Shop the void
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="relative min-h-screen flex items-center justify-center px-6 pt-32 pb-24">
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+
+        <p id="heroTagline" class="hero-fade text-xs tracking-[0.5em] text-violet-400 uppercase mb-8">Luxury Towels · Est. in the dark</p>
+
+        <h1 class="font-display font-extrabold leading-[0.95] text-[13vw] sm:text-7xl lg:text-8xl">
+          <span id="heroTitleTop" class="hero-fade block">TOWELS FROM</span>
+          <span id="heroTitleBottom" class="hero-fade block bg-gradient-to-r from-violet-400 via-lavender to-violet-600 bg-clip-text text-transparent">THE VOID</span>
+        </h1>
+
+        <p id="heroSubtitle" class="hero-fade mt-8 max-w-xl mx-auto text-fog text-base sm:text-lg leading-relaxed">
+          Sculptural comfort woven in deep amethyst and obsidian. Every towel leaves the loom
+          pre-cut for orbit — order it in one tap.
+        </p>
+
+        <div class="hero-fade mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a href="#collection" class="rounded-2xl bg-gradient-to-r from-violet-500 to-violet-600 px-8 py-4 font-medium text-white shadow-[0_0_40px_rgba(139,92,246,0.45)] transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_60px_rgba(139,92,246,0.65)]">
+            Explore the collection
+          </a>
+          <a href="#craft" class="rounded-2xl border border-white/15 bg-white/5 px-8 py-4 text-fog backdrop-blur transition-colors hover:text-lavender hover:border-violet-500/40">
+            The craft ↓
+          </a>
+        </div>
+
+        <button id="heroSignIn" type="button" class="hero-fade hidden mt-6 rounded-2xl border border-white/10 bg-white/5 px-6 py-3 text-sm text-fog backdrop-blur transition-colors hover:text-lavender hover:border-violet-500/40">
+          ✦ Sign in with Google — your orders, saved to the void
+        </button>
+      </div>
+
+      <!-- Floating decorative shapes -->
+      <div class="hero-shapes" aria-hidden="true">
+        <div class="hero-shape hero-shape--hex" data-float></div>
+        <div class="hero-shape hero-shape--arch" data-float></div>
+        <div class="hero-shape hero-shape--diamond" data-float></div>
+        <div class="hero-shape hero-shape--shard" data-float></div>
+      </div>
+
+      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-fog">
+        <span class="text-[10px] tracking-[0.4em] uppercase">Scroll</span>
+        <span class="scroll-cue block h-10 w-px bg-gradient-to-b from-violet-400 to-transparent"></span>
+      </div>
+    </section>
+
+    <!-- ═══════════════ COLLECTION ═══════════════ -->
+    <section id="collection" class="relative px-6 py-24 sm:py-36">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-6 mb-16">
+          <div>
+            <p class="text-xs tracking-[0.5em] text-violet-400 uppercase mb-4">01 — The collection</p>
+            <h2 class="font-display font-bold text-4xl sm:text-6xl leading-tight">
+              Shapes of <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-lavender">stillness</span>
+            </h2>
+          </div>
+          <p class="max-w-sm text-fog text-sm leading-relaxed">
+            Hover a shape to tilt it out of the dark. Drag any towel through the void —
+            it drifts home on release. Click to compose your order; it lands in WhatsApp, pre-written.
+          </p>
+        </div>
+
+        <!-- Dynamic product display — desktop: floating space scene · mobile: grid -->
+        <p id="fieldHint" class="hidden text-center text-[11px] tracking-[0.35em] uppercase text-fog/70 mb-6">
+          ✦ The void field — scroll sideways to browse · drag towels, they snap back home
+        </p>
+        <div id="productField" class="space-field hidden" aria-label="Floating towel collection"></div>
+        <div id="fieldProgress" class="field-progress hidden" aria-hidden="true">
+          <div id="fieldProgressFill" class="field-progress__fill"></div>
+          <div id="fieldProgressThumb" class="field-progress__thumb"></div>
+        </div>
+        <div id="productGrid" class="products-grid"></div>
+
+        <!-- Loading / empty / error states -->
+        <div id="productsState" class="hidden text-center py-20">
+          <div class="mx-auto mb-6 size-10 rounded-full border-2 border-violet-500/30 border-t-violet-400 animate-spin"></div>
+          <p class="text-fog text-sm" id="productsStateText">Summoning towels…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CRAFT ═══════════════ -->
+    <section id="craft" class="relative px-6 py-28 sm:py-40 overflow-hidden">
+      <span class="craft-ghost pointer-events-none absolute inset-0 flex items-center font-display font-extrabold text-[26vw] leading-none text-transparent [-webkit-text-stroke:1px_rgba(139,92,246,0.14)] select-none">
+        WEAVE
+      </span>
+
+      <div class="relative max-w-4xl mx-auto text-center">
+        <p class="text-xs tracking-[0.5em] text-violet-400 uppercase mb-6">02 — The craft</p>
+        <h2 class="font-display font-bold text-4xl sm:text-6xl leading-tight mb-10">
+          Density you can feel.<br />Depth you can&nbsp;<span class="text-lavender italic">see</span>.
+        </h2>
+        <p class="text-fog max-w-2xl mx-auto leading-relaxed text-base sm:text-lg">
+          NOCTIS cotton is grown in the Aegean, spun long-staple, and loomed at lunar densities.
+          The result drapes like fabric engineered for low gravity — plush on skin, architecturally
+          still on the rail.
+        </p>
+
+        <div class="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="stat-card rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-8">
+            <p class="font-display font-bold text-5xl text-lavender"><span data-count="700">0</span></p>
+            <p class="mt-2 text-sm text-fog">GSM density — flagship weave</p>
+          </div>
+          <div class="stat-card rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-8">
+            <p class="font-display font-bold text-5xl text-lavender"><span data-count="100">0</span><span class="text-3xl">%</span></p>
+            <p class="mt-2 text-sm text-fog">Long-staple Aegean cotton</p>
+          </div>
+          <div class="stat-card rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-8">
+            <p class="font-display font-bold text-5xl text-lavender"><span data-count="1">0</span></p>
+            <p class="mt-2 text-sm text-fog">Tap to order via WhatsApp</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER / CONTACT ═══════════════ -->
+    <footer id="contact" class="relative px-6 pt-20 pb-12 border-t border-white/10">
+      <div class="max-w-6xl mx-auto grid gap-12 md:grid-cols-3">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <img id="brandLogoFooter" src="" alt="" class="hidden size-8 rounded-lg object-cover" />
+            <span id="brandMarkDefaultFooter" class="grid size-8 place-items-center rotate-45 rounded-lg bg-gradient-to-br from-violet-400 to-violet-600">
+              <span class="-rotate-45 font-display font-extrabold text-sm text-white">N</span>
+            </span>
+            <span id="brandNameFooter" class="font-display font-bold tracking-[0.3em]">NOCTIS</span>
+          </div>
+          <p id="footerText" class="text-sm text-fog leading-relaxed">Towels from the void. Woven in amethyst, delivered to your atmosphere.</p>
+          <p id="footerContactEmail" class="hidden mt-3 text-sm text-fog">Contact: <a id="footerContactEmailLink" href="#" class="text-lavender hover:underline"></a></p>
+        </div>
+        <div class="text-sm">
+          <p class="font-display font-semibold mb-4">Navigate</p>
+          <ul class="space-y-2 text-fog">
+            <li><a href="#collection" class="hover:text-lavender transition-colors">Collection</a></li>
+            <li><a href="#craft" class="hover:text-lavender transition-colors">Craft</a></li>
+          </ul>
+        </div>
+        <div class="text-sm">
+          <p class="font-display font-semibold mb-4">Orders</p>
+          <p class="text-fog leading-relaxed mb-4">Every order is completed in WhatsApp — message pre-written, you press send.</p>
+          <a id="footerWhatsApp" href="#" class="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-5 py-3 text-lavender transition-all hover:bg-violet-500/25">
+            <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.9 9.9 0 0 0 4.74 1.2c5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.03.24-2.9-.6-2.27-1-3.7-3.4-3.82-3.55-.12-.16-.9-1.25-.9-2.38 0-1.13.58-1.68.79-1.9.2-.23.44-.28.6-.28.17 0 .33 0 .48.01.15.01.36-.06.56.44.2.5.7 1.78.76 1.9.06.13.1.28.02.44-.09.17-.13.27-.26.42-.13.15-.28.34-.4.46-.13.13-.27.28-.12.55.15.27.68 1.2 1.46 1.94 1 .95 1.85 1.24 2.11 1.37.27.14.42.12.58-.07.15-.2.65-.77.82-1.03.17-.27.35-.22.58-.13.23.08 1.47.7 1.72.82.25.13.42.19.48.3.06.1.06.63-.18 1.3Z"/></svg>
+            Chat with us
+          </a>
+        </div>
+      </div>
+      <p class="mt-14 text-center text-xs text-fog/60">© <span id="year"></span> NOCTIS. All shadows reserved.</p>
+    </footer>
+  </main>
+
+  <!-- ═══════════════ ORDER MODAL ═══════════════ -->
+  <div id="orderModal" class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div class="modal-backdrop absolute inset-0 bg-void/80 backdrop-blur-md"></div>
+
+    <div class="modal-panel relative w-full max-w-lg rounded-[2rem] border border-white/10 bg-surface/90 shadow-[0_40px_120px_rgba(0,0,0,0.6)] overflow-hidden">
+      <div class="absolute -top-24 -right-24 size-64 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+
+      <button type="button" id="orderModalClose" class="absolute top-4 right-4 z-10 grid size-9 place-items-center rounded-full border border-white/10 bg-white/5 text-fog hover:text-text hover:border-violet-500/40 transition-colors" aria-label="Close dialog">✕</button>
+
+      <div class="relative p-7 sm:p-9">
+        <p class="text-[10px] tracking-[0.4em] uppercase text-violet-400 mb-6">Confirm your order</p>
+
+        <!-- Product summary -->
+        <div class="flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 mb-7">
+          <div id="orderThumbWrap" class="size-20 shrink-0">
+            <img id="orderThumb" src="" alt="" class="h-full w-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h3 id="orderModalTitle" class="font-display font-semibold text-lg truncate">—</h3>
+            <p id="orderPrice" class="text-lavender font-medium mt-0.5">—</p>
+          </div>
+        </div>
+
+        <form id="orderForm" novalidate>
+          <div class="space-y-4">
+            <div>
+              <label for="orderName" class="block text-xs uppercase tracking-widest text-fog mb-2">Your name</label>
+              <input id="orderName" type="text" autocomplete="name" maxlength="80"
+                class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none transition-colors focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20 placeholder:text-fog/40" placeholder="Ada Nocturne" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+            <div>
+              <label for="orderPhone" class="block text-xs uppercase tracking-widest text-fog mb-2">Phone (WhatsApp)</label>
+              <input id="orderPhone" type="tel" autocomplete="tel" maxlength="20"
+                class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none transition-colors focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20 placeholder:text-fog/40" placeholder="+1 555 123 4567" />
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+            <div>
+              <label for="orderAddress" class="block text-xs uppercase tracking-widest text-fog mb-2">Delivery address</label>
+              <textarea id="orderAddress" rows="3" maxlength="400"
+                class="w-full rounded-xl border border-white/10 bg-void/60 px-4 py-3 text-sm outline-none transition-colors focus:border-violet-500/60 focus:ring-2 focus:ring-violet-500/20 placeholder:text-fog/40 resize-none" placeholder="Street, number, city, postal code…"></textarea>
+              <p class="field-error hidden mt-1.5 text-xs text-rose-400"></p>
+            </div>
+          </div>
+
+          <button type="submit" id="orderSubmit"
+            class="mt-7 w-full rounded-2xl bg-gradient-to-r from-violet-500 to-violet-600 py-4 font-medium text-white shadow-[0_0_32px_rgba(139,92,246,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_48px_rgba(139,92,246,0.6)] flex items-center justify-center gap-3">
+            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.9 9.9 0 0 0 4.74 1.2c5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.03.24-2.9-.6-2.27-1-3.7-3.4-3.82-3.55-.12-.16-.9-1.25-.9-2.38 0-1.13.58-1.68.79-1.9.2-.23.44-.28.6-.28.17 0 .33 0 .48.01.15.01.36-.06.56.44.2.5.7 1.78.76 1.9.06.13.1.28.02.44-.09.17-.13.27-.26.42-.13.15-.28.34-.4.46-.13.13-.27.28-.12.55.15.27.68 1.2 1.46 1.94 1 .95 1.85 1.24 2.11 1.37.27.14.42.12.58-.07.15-.2.65-.77.82-1.03.17-.27.35-.22.58-.13.23.08 1.47.7 1.72.82.25.13.42.19.48.3.06.1.06.63-.18 1.3Z"/></svg>
+            Confirm order — continue to WhatsApp
+          </button>
+          <p class="mt-4 text-center text-xs text-fog/70">You'll review the pre-written message in WhatsApp before sending. No payment happens here.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders modal (signed-in customers) -->
+  <div id="myOrdersModal" class="modal-root fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="myOrdersTitle">
+    <div class="modal-backdrop absolute inset-0 bg-void/80 backdrop-blur-md"></div>
+    <div class="modal-panel relative w-full max-w-lg rounded-[2rem] border border-white/10 bg-surface/95 shadow-[0_40px_120px_rgba(0,0,0,0.6)] overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="absolute -top-20 -right-20 size-56 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+      <div class="relative p-7 flex-1 overflow-y-auto">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <p class="text-[10px] tracking-[0.4em] uppercase text-violet-400 mb-1">Order history</p>
+            <h3 id="myOrdersTitle" class="font-display font-bold text-xl">My orders</h3>
+          </div>
+          <button type="button" id="myOrdersClose" class="grid size-9 place-items-center rounded-full border border-white/10 bg-white/5 text-fog hover:text-text transition-colors" aria-label="Close">✕</button>
+        </div>
+        <div id="myOrdersList" class="space-y-3"></div>
+        <p id="myOrdersEmpty" class="hidden text-center text-fog text-sm py-10">No orders in the void yet — click any towel to launch one.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Follow-up: only this towel, or keep browsing? -->
+  <div id="followUpModal" class="modal-root fixed inset-0 z-[55] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="followUpTitle">
+    <div class="modal-backdrop absolute inset-0 bg-void/80 backdrop-blur-md"></div>
+    <div class="modal-panel relative w-full max-w-md rounded-[2rem] border border-white/10 bg-surface/95 shadow-[0_40px_120px_rgba(0,0,0,0.6)] p-8 text-center overflow-hidden">
+      <div class="absolute -top-20 -right-20 size-52 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+      <div class="relative">
+        <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl border border-violet-500/40 bg-violet-500/10 text-2xl text-violet-300">✓</div>
+        <h3 id="followUpTitle" class="font-display font-bold text-xl">WhatsApp is waiting</h3>
+        <p id="followUpText" class="text-fog text-sm mt-3 leading-relaxed">—</p>
+        <p class="mt-6 text-[10px] uppercase tracking-[0.35em] text-violet-400">Your call</p>
+        <div class="mt-4 flex flex-col gap-3">
+          <button id="followUpDone" class="rounded-xl bg-gradient-to-r from-violet-500 to-violet-600 py-3.5 text-sm font-medium text-white shadow-[0_0_28px_rgba(139,92,246,0.35)] transition-all hover:-translate-y-0.5">
+            Just this one — done ✓
+          </button>
+          <button id="followUpBrowse" class="rounded-xl border border-white/10 bg-white/5 py-3.5 text-sm text-fog transition-colors hover:text-lavender hover:border-violet-500/40">
+            Keep browsing towels →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 opacity-0 transition-all duration-300">
+    <div class="rounded-xl border border-white/10 bg-surface/95 px-5 py-3 text-sm shadow-[0_16px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl"></div>
+  </div>
+
+  <!-- Custom cursor FX (desktop pointers only) -->
+  <!-- Sound toggle — mutes the click tick (party popper stays) -->
+  <button id="soundToggle" type="button" class="sound-toggle" aria-label="Mute click sound" aria-pressed="false" title="Click sound: on">
+    <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 9.5v5h3.6L13 18.5v-13L7.6 9.5H4z" fill="currentColor" />
+      <path d="M16.2 8.4a5.2 5.2 0 0 1 0 7.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      <path d="M18.8 5.8a8.8 8.8 0 0 1 0 12.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity="0.55" />
+    </svg>
+    <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="hidden">
+      <path d="M4 9.5v5h3.6L13 18.5v-13L7.6 9.5H4z" fill="currentColor" opacity="0.55" />
+      <path d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Draggable.min.js" defer></script>
+
+  <!-- App modules -->
+  <script type="module" src="/js/storefront.js"></script>
+</body>
+</html>

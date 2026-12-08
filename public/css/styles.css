@@ -1,0 +1,439 @@
+/* ══════════════════════════════════════════════════════════════
+   NOCTIS — storefront & admin styles
+   Dark-purple futuristic aesthetic. Transform/opacity-only
+   transitions (no layout thrashing) + reduced-motion fallbacks.
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  --void: #07020f;
+  --surface: #150a26;
+  --violet: #8b5cf6;
+  --lavender: #d9b8ff;
+  --fog: #a89ec9;
+  --ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+/* ── Background depth layers ─────────────────────────────────── */
+.bg-depth {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 70% at 50% -10%, #14082a 0%, var(--void) 60%);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+.bg-orb--1 {
+  width: 46vw; height: 46vw; top: -14vw; left: -10vw;
+  background: radial-gradient(circle at 30% 30%, rgba(124, 58, 237, 0.5), transparent 70%);
+}
+.bg-orb--2 {
+  width: 36vw; height: 36vw; top: 42%; right: -12vw;
+  background: radial-gradient(circle at 60% 40%, rgba(217, 184, 255, 0.22), transparent 70%);
+}
+.bg-orb--3 {
+  width: 32vw; height: 32vw; bottom: -12vw; left: 28vw;
+  background: radial-gradient(circle at 50% 50%, rgba(30, 16, 56, 0.95), transparent 70%);
+}
+
+.bg-grid {
+  position: absolute;
+  inset: -20%;
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+}
+
+.bg-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Hero floating shapes ────────────────────────────────────── */
+.hero-shapes { position: absolute; inset: 0; pointer-events: none; }
+
+.hero-shape {
+  position: absolute;
+  will-change: transform;
+  filter: drop-shadow(0 0 32px rgba(139, 92, 246, 0.35));
+}
+.hero-shape--hex {
+  width: 9vw; aspect-ratio: 1; top: 16%; left: 10%;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: linear-gradient(135deg, #351a63 0%, #0c0518 70%);
+}
+.hero-shape--arch {
+  width: 6vw; aspect-ratio: 2/3; top: 30%; right: 9%;
+  border-radius: 999px 999px 14px 14px;
+  background: linear-gradient(160deg, #4c2a8f 0%, #0c0518 75%);
+}
+.hero-shape--diamond {
+  width: 5vw; aspect-ratio: 1; bottom: 20%; left: 16%;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, #7c3aed 0%, #170a2e 80%);
+}
+.hero-shape--shard {
+  width: 12vw; aspect-ratio: 5/4; bottom: 12%; right: 20%;
+  clip-path: polygon(0 0, 100% 14%, 86% 100%, 12% 88%);
+  background: linear-gradient(120deg, #241244 0%, #07020f 80%);
+}
+@media (max-width: 640px) {
+  .hero-shape--hex, .hero-shape--shard { width: 22vw; }
+  .hero-shape--arch, .hero-shape--diamond { width: 14vw; }
+}
+
+.scroll-cue { transform-origin: top; animation: cuePulse 2.2s ease-in-out infinite; }
+@keyframes cuePulse {
+  0%, 100% { transform: scaleY(0.4); opacity: 0.4; }
+  50%      { transform: scaleY(1); opacity: 1; }
+}
+
+/* ── Product grid: asymmetric offsets (transform-free) ───────── */
+.products-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4.5rem 2.5rem;
+}
+@media (min-width: 640px) {
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .products-grid .product-card:nth-child(2n) { margin-top: 56px; }
+}
+@media (min-width: 1024px) {
+  .products-grid { grid-template-columns: repeat(3, 1fr); gap: 5rem 3rem; }
+  .products-grid .product-card:nth-child(2n) { margin-top: 0; }
+  .products-grid .product-card:nth-child(3n + 2) { margin-top: 88px; }
+  .products-grid .product-card:nth-child(3n) { margin-top: -28px; }
+}
+
+.product-card { position: relative; }
+
+/* ── Shape frame (floating geometric product display) ────────── */
+.shape-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shape-halo {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.5) 0%, transparent 65%);
+  filter: blur(42px);
+  opacity: 0.28;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.shape-frame:hover .shape-halo,
+.shape-frame:focus-visible .shape-halo { opacity: 0.75; }
+
+.shape-inner {
+  position: absolute;
+  inset: 0;
+  overflow: visible;          /* background-removed PNGs float free — no clipping */
+  will-change: transform;
+  transition: transform 0.55s var(--ease-lift);
+  background: transparent;
+}
+.shape-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;        /* consistent sizing for every image */
+  transform: scale(1);
+  transition: transform 0.7s var(--ease-lift);
+  /* glow follows the PNG's actual alpha shape */
+  filter: drop-shadow(0 24px 36px rgba(124, 58, 237, 0.4)) drop-shadow(0 6px 12px rgba(7, 2, 15, 0.5));
+}
+
+/* Lift + scale on hover / keyboard focus */
+.shape-frame:hover .shape-inner,
+.shape-frame:focus-visible .shape-inner {
+  transform: translateY(-16px) scale(1.05);
+}
+.shape-frame:hover .shape-inner img,
+.shape-frame:focus-visible .shape-inner img { transform: scale(1.06); }
+.shape-frame:focus-visible { outline: 2px solid var(--violet); outline-offset: 6px; border-radius: 1rem; }
+
+/* ── Shape variants (clip-path geometry) ─────────────────────── */
+.shape-hex {
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.shape-arch {
+  clip-path: none;
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}
+.shape-diamond {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.shape-blob {
+  clip-path: polygon(48% 0, 92% 10%, 100% 52%, 80% 94%, 36% 100%, 6% 82%, 0 36%, 16% 8%);
+}
+.shape-shard {
+  clip-path: polygon(0 0, 100% 14%, 86% 100%, 12% 88%);
+}
+.shape-squircle {
+  clip-path: none;
+  border-radius: 28%;
+}
+
+/* ── Glassmorphic hover-reveal overlay — polygon "shards" ──────
+   Four distinct clip-path shapes cycle across products so no two
+   neighbouring cards share the same silhouette. No border, no
+   box-shadow: the translucent pane itself is the shape.           */
+.glass-overlay {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  background: rgba(21, 10, 38, 0.6);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  padding: 1.4rem 1.5rem 1.2rem;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease-lift);
+  pointer-events: none;
+  text-align: left;
+}
+/* Shard — asymmetric pentagon cut from the top-right */
+.glass-overlay.go-shard {
+  clip-path: polygon(0 12%, 82% 0, 100% 10%, 100% 100%, 10% 100%, 0 88%);
+}
+/* Cut — corner-notched hexagon */
+.glass-overlay.go-cut {
+  clip-path: polygon(0 0, 70% 0, 100% 14%, 100% 86%, 70% 100%, 0 100%, 6% 50%);
+}
+/* Blade — slanted parallelogram with a bite */
+.glass-overlay.go-blade {
+  clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%, 4% 52%);
+}
+/* Notch — rectangle with a beveled top-left */
+.glass-overlay.go-notch {
+  clip-path: polygon(0 18%, 18% 0, 100% 0, 100% 100%, 18% 100%, 0 82%);
+}
+/* Tiny violet diamond accent floating on the overlay edge */
+.overlay-accent {
+  position: absolute;
+  top: -7px;
+  right: 14%;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
+  pointer-events: none;
+}
+.shape-frame:hover .glass-overlay,
+.shape-frame:focus-visible .glass-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Touch devices: reveal permanently so details stay readable */
+@media (hover: none) {
+  .glass-overlay { opacity: 1; transform: none; }
+}
+
+/* ── Custom cursor FX (desktop pointers only) ────────────────── */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.16) 0%, transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  will-change: transform;
+}
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 71;
+  width: 16px;
+  height: 16px;
+  /* Diamond silhouette — the "dummy" cursor that replaces the OS one */
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(135deg, rgba(233, 213, 255, 0.95), rgba(167, 139, 250, 0.9));
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.65);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+/* Native cursor disappears entirely wherever the dummy cursor runs */
+html.no-native-cursor,
+html.no-native-cursor * {
+  cursor: none !important;
+}
+
+/* ── Sound toggle — fixed corner button ──────────────────────── */
+.sound-toggle {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(21, 10, 38, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #d9b8ff;
+  box-shadow: 0 10px 30px rgba(7, 2, 15, 0.55), 0 0 0 0 rgba(139, 92, 246, 0);
+  transition: color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+.sound-toggle:hover {
+  color: #ede9fe;
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow: 0 10px 30px rgba(7, 2, 15, 0.6), 0 0 22px rgba(139, 92, 246, 0.35);
+  transform: translateY(-2px);
+}
+.sound-toggle.is-muted { color: #8f86a6; }
+.sound-toggle svg { width: 18px; height: 18px; display: block; }
+/* Click sound only exists on fine pointers — hide the control on touch */
+@media (hover: none), (pointer: coarse) {
+  .sound-toggle { display: none; }
+}
+body.cursor-active .cursor-glow,
+body.cursor-active .cursor-dot { opacity: 1; }
+@media (hover: none) {
+  .cursor-glow,
+  .cursor-dot { display: none; }
+}
+
+/* ── Space field: one horizontal corridor of floating towels ───
+   All products live in a single row the visitor scrolls through.
+   JS widens the field to fit every slot; the scrollbar is hidden
+   and a slim progress bar below the field shows the position.     */
+.space-field {
+  position: relative;
+  height: 88vh;
+  margin-top: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 2rem;
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* legacy Edge */
+  /* faint nebula depth so the field reads as "space" */
+  background:
+    radial-gradient(ellipse 60% 45% at 70% 20%, rgba(124, 58, 237, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 20% 70%, rgba(217, 184, 255, 0.05), transparent 70%);
+}
+.space-field::-webkit-scrollbar { display: none; }
+
+/* Slim progress bar under the horizontal field */
+.field-progress {
+  position: relative;
+  height: 3px;
+  margin: 1rem auto 0;
+  width: min(420px, 60%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible;
+}
+.field-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7c3aed, #c4b5fd);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.6);
+  transition: width 0.12s linear;
+}
+.field-progress__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #d8b4fe;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.8);
+}
+.space-item {
+  position: absolute;
+  will-change: transform;
+}
+.space-item--far {
+  filter: blur(1.5px);
+  opacity: 0.92;
+}
+.space-drag {
+  position: relative;
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+}
+.space-drag:active { cursor: grabbing; }
+.space-drag .shape-frame { cursor: grab; }
+.space-drag:active .shape-frame { cursor: grabbing; }
+
+@media (max-width: 1023px) {
+  .space-field { display: none; }
+}
+
+/* ── Order modal ─────────────────────────────────────────────── */
+.modal-root.is-open { display: flex; }
+.modal-backdrop { opacity: 0; transition: opacity 0.35s ease; }
+.modal-root.is-open .modal-backdrop { opacity: 1; }
+.modal-panel {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease-lift);
+}
+.modal-root.is-open .modal-panel { opacity: 1; transform: none; }
+
+/* ── Misc ────────────────────────────────────────────────────── */
+.field-error { color: #fb7185; }
+
+.toast--visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3b2473, #1e1038);
+  border-radius: 8px;
+  border: 2px solid var(--void);
+}
+
+/* ── Reduced-motion fallbacks ────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scroll-cue { animation: none; }
+  .shape-inner,
+  .shape-inner img,
+  .glass-overlay,
+  .modal-backdrop,
+  .modal-panel { transition: none !important; }
+  .bg-orb { will-change: auto; }
+}
