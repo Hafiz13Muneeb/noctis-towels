@@ -34,6 +34,7 @@ export function setSessionCookie(res, token) {
 
 export function clearSessionCookie(res) {
   const attrs = [`${SESSION_COOKIE}=`, 'HttpOnly', 'Path=/', 'SameSite=Lax', 'Max-Age=0'];
+  if (env.isProd) attrs.push('Secure');
   res.append('Set-Cookie', attrs.join('; '));
 }
 

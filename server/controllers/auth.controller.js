@@ -66,10 +66,15 @@ export const authController = {
       return res.redirect('/?authError=google_not_configured');
     }
     const state = randomState();
-    res.append(
-      'Set-Cookie',
-      `${OAUTH_STATE_COOKIE}=${state}; HttpOnly; Path=/; SameSite=Lax; Max-Age=600`,
-    );
+    const stateCookie = [
+      `${OAUTH_STATE_COOKIE}=${state}`,
+      'HttpOnly',
+      'Path=/',
+      'SameSite=Lax',
+      'Max-Age=600',
+    ];
+    if (env.isProd) stateCookie.push('Secure');
+    res.append('Set-Cookie', stateCookie.join('; '));
     return res.redirect(googleAuthService.buildConsentUrl(state));
   },
 
@@ -84,7 +89,9 @@ export const authController = {
     }
     // Burn the state cookie — append so the session cookie set below
     // survives on the same response.
-    res.append('Set-Cookie', `${OAUTH_STATE_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`);
+    const burn = [`${OAUTH_STATE_COOKIE}=`, 'HttpOnly', 'Path=/', 'SameSite=Lax', 'Max-Age=0'];
+    if (env.isProd) burn.push('Secure');
+    res.append('Set-Cookie', burn.join('; '));
 
     try {
       const tokens = await googleAuthService.exchangeCode(String(code));
