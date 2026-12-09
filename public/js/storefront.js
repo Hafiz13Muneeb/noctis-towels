@@ -223,6 +223,7 @@ function renderSpaceScene(list) {
 
   const trackH = track.clientHeight || Math.round(window.innerHeight * 0.72);
   const layout = computeSpaceLayout(list.length, trackH);
+  spaceLayoutKey = `${list.length}:${layout.items[0]?.w || 0}`;
   track.style.width = `${Math.max(layout.totalW, field.clientWidth)}px`;
 
   list.forEach((product, i) => {
@@ -307,15 +308,20 @@ function updateFieldProgress() {
 field.addEventListener('scroll', updateFieldProgress, { passive: true });
 
 // Recompute the corridor on resize (debounced) so spacing stays consistent
-// at every desktop width.
+// at every desktop width. Re-render only when the card size actually changes,
+// so a width-only resize never resets the visitor's scroll position.
 let resizeTimer = null;
+let spaceLayoutKey = '';
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     updateFieldProgress();
-    if (desktopMQ.matches && products.length && !field.classList.contains('hidden')) {
-      renderCurrent();
-    }
+    if (!desktopMQ.matches || !products.length || field.classList.contains('hidden')) return;
+    const nextKey = `${products.length}:${
+      computeSpaceLayout(products.length, field.clientHeight).items[0]?.w || 0
+    }`;
+    if (nextKey === spaceLayoutKey) return;
+    renderCurrent();
   }, 180);
 });
 
