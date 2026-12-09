@@ -223,7 +223,14 @@ function renderSpaceScene(list) {
 
   const trackH = track.clientHeight || Math.round(window.innerHeight * 0.72);
   const layout = computeSpaceLayout(list.length, trackH);
-  spaceLayoutKey = `${list.length}:${layout.items[0]?.w || 0}`;
+  // Centre small catalogues; long ones stay left-aligned and scroll.
+  const shift =
+    layout.totalW < field.clientWidth
+      ? Math.round((field.clientWidth - layout.totalW) / 2)
+      : 0;
+  spaceLayoutKey = `${list.length}:${layout.items[0]?.w || 0}:${
+    shift ? field.clientWidth : 0
+  }`;
   track.style.width = `${Math.max(layout.totalW, field.clientWidth)}px`;
 
   list.forEach((product, i) => {
@@ -232,7 +239,7 @@ function renderSpaceScene(list) {
     // Outer layer: cursor parallax (data-depth read by animations.js)
     const item = document.createElement('div');
     item.className = 'space-item';
-    item.style.left = `${pos.x}px`;
+    item.style.left = `${pos.x + shift}px`;
     item.style.top = `${pos.y}px`;
     item.style.width = `${pos.w}px`;
     item.style.zIndex = String(10 + (i % 6));
@@ -317,8 +324,9 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => {
     updateFieldProgress();
     if (!desktopMQ.matches || !products.length || field.classList.contains('hidden')) return;
-    const nextKey = `${products.length}:${
-      computeSpaceLayout(products.length, field.clientHeight).items[0]?.w || 0
+    const next = computeSpaceLayout(products.length, field.clientHeight);
+    const nextKey = `${products.length}:${next.items[0]?.w || 0}:${
+      next.totalW < field.clientWidth ? field.clientWidth : 0
     }`;
     if (nextKey === spaceLayoutKey) return;
     renderCurrent();
