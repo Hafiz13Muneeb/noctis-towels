@@ -336,26 +336,25 @@ export function revealSpaceItems(field) {
   if (!hasGsap || REDUCED || !field) return;
   const items = field.querySelectorAll('.space-item');
   if (!items.length) return;
+  const cards = field.querySelectorAll('.space-item .product-card');
+  // Start when the field is properly in view and cap the stagger so a
+  // large catalogue doesn't turn the entrance into a long queue.
+  const stagger = Math.min(0.07, 0.5 / items.length);
+  const start = { trigger: field, start: 'top 78%', once: true };
+
   trackTween(
-    () =>
-      gsap.from(items, {
-        opacity: 0,
-        duration: 1.1,
-        ease: 'power2.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: field, start: 'top 65%', once: true },
-      }),
+    () => gsap.from(items, { opacity: 0, duration: 0.55, ease: 'power2.out', stagger, scrollTrigger: start }),
     true,
   );
   trackTween(
     () =>
-      gsap.from(field.querySelectorAll('.space-drag'), {
-        y: 110,
-        scale: 0.92,
-        duration: 1.3,
+      gsap.from(cards, {
+        y: 56,
+        scale: 0.94,
+        duration: 0.8,
         ease: 'power3.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: field, start: 'top 65%', once: true },
+        stagger,
+        scrollTrigger: { ...start },
       }),
     true,
   );

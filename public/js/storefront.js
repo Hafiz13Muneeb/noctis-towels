@@ -29,10 +29,6 @@ import {
 // Polygon hover-overlay variants — cycled so neighbours never match.
 const OVERLAY_SHAPES = ['go-shard', 'go-cut', 'go-blade', 'go-notch'];
 
-// Vertical spread pattern for the horizontal field — y as % of the
-// 88vh corridor (capped ~44% so tall towels never clip at the bottom).
-const SPACE_Y = [6, 28, 12, 40, 20, 42, 32, 44, 16, 36, 24, 38];
-
 const grid = document.getElementById('productGrid');
 const field = document.getElementById('productField');
 const fieldHint = document.getElementById('fieldHint');
@@ -180,12 +176,37 @@ function renderGrid(list) {
 }
 
 // ── Mode B: horizontal space corridor (desktop) ───────────────
-// Every towel gets a uniform slot (~24vw stride) laid left→right;
-// the corridor scrolls horizontally so any number of products
-// stays browsable. Drag + elastic snap-back still work inside it.
-const SLOT_STRIDE_VW = 24;
-const SLOT_W_VW = 19;
-const FIELD_PAD_VW = 4;
+// Items live inside a real-width inner track (.space-track), so the
+// field viewport scrolls naturally no matter how many products exist.
+// Positions are pixel-based and every card gets the same stride, which
+// guarantees consistent spacing and prevents cards stacking at the end.
+const CARD_MIN_W = 220;
+const CARD_MAX_W = 290;
+const CARD_GAP = 72; // horizontal breathing room between cards
+const CARD_PAD_Y = 40;
+
+function computeSpaceLayout(count, trackH) {
+  const cardW = Math.max(
+    CARD_MIN_W,
+    Math.min(CARD_MAX_W, Math.round(trackH * 0.36)),
+  );
+  const cardH = Math.round((cardW * 5) / 4); // matches .shape-frame aspect-ratio 4/5
+  const padX = Math.max(56, Math.round(cardW * 0.3));
+  const stride = cardW + CARD_GAP;
+  const availableH = Math.max(120, trackH - cardH - CARD_PAD_Y * 2);
+  // Staggered vertical slots so the corridor reads as a scattered field,
+  // but never so high that a card clips at the top/bottom.
+  const ySlots = [0.16, 0.78, 0.34, 0.92, 0.52, 0.86, 0.24, 0.68, 0.42, 0.95];
+
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const y = CARD_PAD_Y + Math.round(ySlots[i % ySlots.length] * availableH);
+    items.push({ x: padX + i * stride, y, w: cardW });
+  }
+
+  const totalW = count === 0 ? 0 : padX + (count - 1) * stride + cardW + padX;
+  return { items, totalW };
+}
 
 function renderSpaceScene(list) {
   grid.classList.add('hidden');
@@ -195,26 +216,26 @@ function renderSpaceScene(list) {
   field.innerHTML = '';
   field.scrollLeft = 0;
 
-  // The field is the scroll container (100vw wide); its inner items
-  // extend past the right edge so scrollWidth > clientWidth and the
-  // corridor can actually scroll. Never widen the field itself.
-  field.style.width = '';
+  // The field is the scroll viewport; the track is the real content width.
+  const track = document.createElement('div');
+  track.className = 'space-track';
+  field.appendChild(track);
 
-  const depthCycle = [1.0, 0.55, 0.45, 0.8, 0.7, 1.0, 0.5, 0.85];
+  const trackH = track.clientHeight || Math.round(window.innerHeight * 0.72);
+  const layout = computeSpaceLayout(list.length, trackH);
+  track.style.width = `${Math.max(layout.totalW, field.clientWidth)}px`;
 
   list.forEach((product, i) => {
-    const xPct = FIELD_PAD_VW + i * SLOT_STRIDE_VW;
-    const yPct = SPACE_Y[i % SPACE_Y.length];
-    const depth = depthCycle[i % depthCycle.length];
+    const pos = layout.items[i];
 
     // Outer layer: cursor parallax (data-depth read by animations.js)
     const item = document.createElement('div');
-    item.className = 'space-item' + (depth < 0.6 ? ' space-item--far' : '');
-    item.style.left = `${xPct}vw`;
-    item.style.top = `${yPct}%`;
-    item.style.width = `clamp(170px, ${SLOT_W_VW}vw, 300px)`;
-    item.style.zIndex = String(10 + Math.round(depth * 10));
-    item.dataset.depth = String(depth);
+    item.className = 'space-item';
+    item.style.left = `${pos.x}px`;
+    item.style.top = `${pos.y}px`;
+    item.style.width = `${pos.w}px`;
+    item.style.zIndex = String(10 + (i % 6));
+    item.dataset.depth = String(0.35 + (i % 4) * 0.18);
 
     // Middle layer: drag surface (x/y owned by Draggable)
     const dragLayer = document.createElement('div');
@@ -227,16 +248,17 @@ function renderSpaceScene(list) {
     const card = buildCard(product, i, { withMeta: false, canOpen: () => !dragged });
     dragLayer.appendChild(card);
     item.appendChild(dragLayer);
-    field.appendChild(item);
+    track.appendChild(item);
 
-    // Constant ambient float — the towel "tehelta rehta hai"
-    floatElement(card.querySelector('.shape-frame'), { distance: 13, rotation: 1.6 }, true);
+    // Constant ambient float — gentle, on the frame only.
+    floatElement(card.querySelector('.shape-frame'), { distance: 8, rotation: 1.1 }, true);
 
-    // Drag with elastic snap back home
+    // Drag with elastic snap back home. Bounds use the track (full content),
+    // not the viewport, so off-screen items never get clamped into a pile.
     if (typeof Draggable !== 'undefined' && !REDUCED) {
       const d = Draggable.create(dragLayer, {
         type: 'x,y',
-        bounds: field,
+        bounds: track,
         edgeResistance: 0.82,
         onPress() {
           gsap.killTweensOf(dragLayer); // stop any return tween
@@ -249,13 +271,13 @@ function renderSpaceScene(list) {
           gsap.to(dragLayer, {
             x: 0,
             y: 0,
-            duration: 1.15,
+            duration: 0.9,
             ease: 'elastic.out(1, 0.45)',
             overwrite: 'auto',
           });
           setTimeout(() => {
             dragged = false;
-          }, 160);
+          }, 140);
         },
       })[0];
       draggables.push(d);
@@ -272,7 +294,8 @@ function renderSpaceScene(list) {
 function updateFieldProgress() {
   if (!fieldProgress) return;
   const maxScroll = field.scrollWidth - field.clientWidth;
-  const canScroll = maxScroll > 4 && desktopMQ.matches;
+  const canScroll =
+    maxScroll > 4 && desktopMQ.matches && !field.classList.contains('hidden');
   fieldProgress.classList.toggle('hidden', !canScroll);
   if (!canScroll) return;
   const ratio = maxScroll > 0 ? field.scrollLeft / maxScroll : 0;
@@ -282,7 +305,40 @@ function updateFieldProgress() {
 }
 
 field.addEventListener('scroll', updateFieldProgress, { passive: true });
-window.addEventListener('resize', updateFieldProgress);
+
+// Recompute the corridor on resize (debounced) so spacing stays consistent
+// at every desktop width.
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    updateFieldProgress();
+    if (desktopMQ.matches && products.length && !field.classList.contains('hidden')) {
+      renderCurrent();
+    }
+  }, 180);
+});
+
+// Drag-to-pan on the empty field background (cards keep their own drag).
+let fieldPan = null;
+field.addEventListener('pointerdown', (e) => {
+  if (!desktopMQ.matches || e.button !== 0) return;
+  if (e.target.closest('.space-drag, .shape-frame, button, a, input')) return;
+  fieldPan = { x: e.clientX, scrollLeft: field.scrollLeft, id: e.pointerId };
+  field.classList.add('is-panning');
+  field.setPointerCapture(e.pointerId);
+});
+field.addEventListener('pointermove', (e) => {
+  if (!fieldPan || fieldPan.id !== e.pointerId) return;
+  field.scrollLeft = fieldPan.scrollLeft - (e.clientX - fieldPan.x);
+});
+function endFieldPan(e) {
+  if (!fieldPan || (e && fieldPan.id !== e.pointerId)) return;
+  fieldPan = null;
+  field.classList.remove('is-panning');
+}
+field.addEventListener('pointerup', endFieldPan);
+field.addEventListener('pointercancel', endFieldPan);
 
 // Vertical mouse-wheel → horizontal corridor scroll, but ONLY while
 // the corridor itself can still scroll; at either end the page takes
